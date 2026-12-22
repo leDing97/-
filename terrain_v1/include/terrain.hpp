@@ -49,11 +49,12 @@ struct Cell {
     double height = 0, span = 0, slope_deg = 0, roughness = 0, step = 0;
     int sources = 0;               // 1: lidar, 2: depth, 3: both
     Millis age_ms = 0;
+    bool fit_valid = false;
 };
 struct Snapshot {
     Millis stamp_ms;
     int origin_x, origin_y;        // integer cell coordinates in odom
-    bool pose_valid, depth_used;
+    bool pose_valid, lidar_used, depth_used;
     std::vector<Cell> cells;        // row-major, x fastest
 };
 class LocalMap {

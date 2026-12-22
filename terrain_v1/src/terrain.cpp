@@ -40,7 +40,7 @@ Snapshot LocalMap::update(const Frame& f) {
     const int n = cfg_.side;
     const auto grid = [&](double v) { return int(std::floor(v / cfg_.resolution)); };
     const bool pose = f.pose_valid && valid(f.base) && std::isfinite(f.yaw_rad);
-    Snapshot out{now, 0, 0, pose, false, std::vector<Cell>(n*n)};
+    Snapshot out{now, 0, 0, pose, false, false, std::vector<Cell>(n*n)};
     if (!pose) {
         history_.assign(n*n, Evidence{});
         return out;
@@ -74,7 +74,7 @@ Snapshot LocalMap::update(const Frame& f) {
         }
         return accepted;
     };
-    integrate(f.lidar, 0);
+    out.lidar_used = integrate(f.lidar, 0);
     if (f.depth && f.depth->stamp_ms >= 0 &&
         std::abs(now - f.depth->stamp_ms) <= cfg_.max_skew_ms)
         out.depth_used = integrate(*f.depth, 1);
@@ -118,6 +118,7 @@ void LocalMap::classify(Snapshot& out) const {
         if (c.span >= cfg_.max_step || c.step >= cfg_.max_step)
             c.state = State::blocked;
         if (support != 9) continue;
+        c.fit_valid = true;
         // On a complete, centred 3x3 stencil, X, Y and the constant are orthogonal.
         mean /= 9;
         dx /= 6;

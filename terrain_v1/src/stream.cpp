@@ -82,7 +82,8 @@ void write(const Snapshot& s, const Frame& f, Settings cfg, bool simulated) {
               << "{\"schema\":1,\"demo\":" << simulated << ",\"ms\":" << s.stamp_ms
               << ",\"n\":" << cfg.side << ",\"resolution\":" << cfg.resolution
               << ",\"origin\":[" << s.origin_x << ',' << s.origin_y << ']'
-              << ",\"pose\":" << s.pose_valid << ",\"depth\":" << s.depth_used
+              << ",\"pose\":" << s.pose_valid << ",\"lidar\":" << s.lidar_used
+              << ",\"depth\":" << s.depth_used
               << ",\"base\":[" << p.x << ',' << p.y << ',' << p.z << ','
               << (s.pose_valid ? f.yaw_rad : 0) << "],\"cells\":[";
     bool first = true;
@@ -93,7 +94,8 @@ void write(const Snapshot& s, const Frame& f, Settings cfg, bool simulated) {
         first = false;
         std::cout << '[' << i << ',' << int(c.state) << ',' << c.sources << ','
                   << c.height << ',' << c.span << ',' << c.slope_deg << ','
-                  << c.roughness << ',' << c.step << ',' << c.age_ms << ']';
+                  << c.roughness << ',' << c.step << ',' << c.age_ms << ','
+                  << c.fit_valid << ']';
     }
     std::cout << "]}\n" << std::flush;
 }
