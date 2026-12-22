@@ -100,18 +100,19 @@ function draw() {
     const px=(x-n/2)*d, py=(y-n/2)*d, z=c[3]+c[4];
     const corners=[[px,py],[px+d,py],[px+d,py+d],[px,py+d]];
     const top=corners.map(([x,y]) => project(x,y,z));
+    const gx=ox+x, gy=oy+y;
     const color = layer===0 ? colors[c[1]] : layer===1 ? heightColor(z-floor) : sourceColors[c[2]];
     if (cp>.01 && z>floor+.015) {
       for (const [a,b] of [sa>=0 ? [0,3] : [1,2], ca>=0 ? [0,1] : [3,2]]) {
         const side=[top[a],top[b],project(...corners[b],floor),project(...corners[a],floor)];
         path(side,color);
         path(side,"#08182691");
+        hit.push({face:side,gx,gy});
       }
     }
     ctx.lineWidth=.55;
     path(top,color,"#101f3266");
-    const gx=ox+x, gy=oy+y;
-    hit.push({top,gx,gy});
+    hit.push({face:top,gx,gy});
     if (selection && gx===selection[0] && gy===selection[1]) ring=top;
   }
   ctx.lineWidth=2;
@@ -135,7 +136,8 @@ function chooseLayer(i) {
   [...$("layers").children].forEach((b,j) => b.setAttribute("aria-pressed",String(i===j)));
   const labels = [names,["−0.5 m","0 m","+0.5 m","+1 m"],sources][i];
   const palette = [colors,[-.5,0,.5,1].map(heightColor),sourceColors][i];
-  $("legend").innerHTML = labels.map((label,j) => swatch(palette[j],label)).join("");
+  $("legend").innerHTML = (i===1 ? "顶面相对参考平面" : "") +
+    labels.map((label,j) => swatch(palette[j],label)).join("");
   draw();
 }
 [...$("layers").children].forEach((b,i) => b.onclick=() => chooseLayer(i));
@@ -169,11 +171,13 @@ canvas.onpointerup=e => {
     const bounds=canvas.getBoundingClientRect();
     const X=e.clientX-bounds.left,Y=e.clientY-bounds.top;
     for (let i=hit.length-1;i>=0;--i) {
-      const {top,gx,gy}=hit[i];
-      if (top.every(([x,y],j) => {
-        const [u,v]=top[(j+1)%4];
-        return (u-x)*(Y-y)-(v-y)*(X-x)<=0;
-      })) {
+      const {face,gx,gy}=hit[i];
+      // Hit-test in reverse paint order. Side faces can have either winding.
+      const polygon = new Path2D();
+      for (const [x,y] of face) polygon.lineTo(x,y);
+      polygon.closePath();
+      const ratio = Math.min(2,devicePixelRatio);
+      if (ctx.isPointInPath(polygon,X*ratio,Y*ratio)) {
         selection=[gx,gy]; inspect(); draw(); break;
       }
     }
