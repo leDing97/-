@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地形感知 · Terrain V1</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/view.css">
+<header>
+  <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 22 16 5l5 8 5-4 11 13-17 9Z M3 28l17 9 17-9 M9 19l7-4 5 5 5-2 6 4"/>
+  </svg>
+  <h1>地形感知 <small>TERRAIN / 01</small></h1>
+  <span id="mode">等待输入</span>
+  <span id="status" role="status">连接中</span>
+  <button id="pause">Ⅱ　暂停显示</button>
+</header>
+<main>
+  <section>
+    <nav aria-label="地图显示">
+      <div id="layers">
+        <button aria-pressed="true">通行性</button>
+        <button aria-pressed="false">高程</button>
+        <button aria-pressed="false">传感器来源</button>
+      </div>
+      <div><button id="top">俯视</button><button id="reset">重置视角</button></div>
+    </nav>
+    <canvas aria-label="实时三维地形：拖动旋转，滚轮缩放，点击栅格查看数据"></canvas>
+    <div id="legend"></div>
+    <div class="hint">拖动旋转　·　滚轮缩放　·　点击选点</div>
+    <div id="warning" hidden></div>
+  </section>
+  <aside>
+    <article>
+      <h2>局部地图 <small>ODOM</small></h2>
+      <div class="number"><strong id="coverage">—</strong><span>观测覆盖率</span></div>
+      <div id="bar"></div>
+      <div id="counts"></div>
+    </article>
+    <article>
+      <h2>栅格探针 <small id="xy">X / Y</small></h2>
+      <div id="probe">点击地图查看</div>
+    </article>
+    <article>
+      <h2>融合输入 <small id="stamp"></small></h2>
+      <div id="inputs"></div>
+    </article>
+    <p>仅用于感知验证。候选地形未检查机身净空、落脚点或路径连通性，不可直接用于运动控制。</p>
+  </aside>
+</main>
+<script src="/view.js"></script>
+</html>
